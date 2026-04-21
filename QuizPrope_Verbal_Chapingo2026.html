@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Habilidades Verbales — Propedéutico Chapingo 2026</title>
+<style>
+  :root {
+    --berry:#5C2D6E; --berry-l:#EDE8F5; --rose:#A0244E;
+    --teal:#0E6973; --teal-l:#e6f5f4; --green:#1A6B3C; --green-l:#e8f5ee;
+    --orange:#C85A10; --orange-l:#fdf0e8; --gold:#C8860A; --amber:#F4A623;
+    --bg:#F6F4F9; --surface:#fff; --border:#DDD8EA; --text:#1C1830; --muted:#6B5F80;
+    --r:10px; --rs:6px; --sh:0 1px 3px rgba(0,0,0,.08); --shm:0 4px 12px rgba(0,0,0,.09);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6}
+  .hd{background:var(--berry);color:#fff;padding:1.1rem 1rem .85rem;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+  .hd h1{font-size:clamp(13px,3vw,19px);font-weight:600}
+  .hd p{font-size:11px;opacity:.82;margin-top:2px}
+  .stats{display:flex;justify-content:center;gap:1.4rem;margin-top:.6rem;flex-wrap:wrap}
+  .st{text-align:center}
+  .st-n{font-size:18px;font-weight:700;font-family:monospace}
+  .st-l{font-size:9px;opacity:.72;text-transform:uppercase;letter-spacing:.5px}
+  .prog-w{margin-top:.6rem;background:rgba(255,255,255,.2);border-radius:4px;height:5px}
+  .prog-f{height:5px;background:var(--amber);border-radius:4px;transition:width .4s;width:0%}
+  .nav{display:flex;gap:6px;padding:.6rem 1rem;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:75px;z-index:90;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .pill{border:1.5px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;background:var(--bg);color:var(--muted);transition:all .2s;flex-shrink:0}
+  .pill:hover{background:#ece8f5}
+  .pill.active{color:#fff;border-color:transparent}
+  .pill.done{opacity:.65}
+  main{max-width:780px;margin:0 auto;padding:1.1rem 1rem 4rem}
+  .sec-t{display:flex;align-items:center;gap:10px;padding:.8rem 1rem;border-radius:var(--r);margin-bottom:1rem;font-weight:600;font-size:14px}
+  .sec-t .ct{font-size:11px;font-weight:400;opacity:.8;margin-left:auto;font-family:monospace}
+  .qc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem;margin-bottom:.8rem;box-shadow:var(--sh);transition:box-shadow .2s}
+  .qc:hover{box-shadow:var(--shm)}
+  .qm{display:flex;align-items:center;gap:8px;margin-bottom:.5rem}
+  .qn{font-size:11px;font-family:monospace;color:var(--muted);font-weight:500}
+  .qb{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;margin-left:auto}
+  .qt{font-size:13.5px;color:var(--text);line-height:1.65;margin-bottom:.8rem}
+  .qt strong{color:var(--berry)}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--rs);cursor:pointer;font-size:13px;color:var(--text);background:var(--bg);text-align:left;width:100%;transition:all .18s;line-height:1.5}
+  .opt:hover:not(:disabled){background:#ece8f5;border-color:#b8add4}
+  .ol{font-weight:700;min-width:18px;font-family:monospace;font-size:12px;flex-shrink:0;margin-top:1px;color:var(--berry)}
+  .opt.sel{border-color:var(--berry);background:var(--berry-l);color:var(--berry)}
+  .opt.ok{border-color:#16a34a;background:#dcfce7;color:#15803d}
+  .opt.bad{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+  .opt:disabled{cursor:default}
+  .ol.okl{color:#15803d}.ol.badl{color:#991b1b}
+  .fb{margin-top:.55rem;padding:.5rem .75rem;border-radius:var(--rs);font-size:12.5px;line-height:1.5;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#dcfce7;color:#15803d;border-left:3px solid #16a34a}
+  .fb.bad{background:#fef2f2;color:#991b1b;border-left:3px solid #dc2626}
+  .fb strong{font-weight:600}
+  /* TIMER */
+  .tmr{display:flex;align-items:center;gap:10px;margin-bottom:.85rem;padding:.5rem .85rem;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs)}
+  .tmr-c{font-size:22px;font-weight:700;font-family:monospace;min-width:50px;transition:color .3s}
+  .tmr-c.ok{color:#15803d}.tmr-c.warn{color:var(--gold)}.tmr-c.danger{color:#dc2626}
+  .tmr-bt{flex:1;height:7px;background:#ece8f5;border-radius:4px;overflow:hidden}
+  .tmr-bf{height:7px;border-radius:4px;transition:width 1s linear,background .4s}
+  .tmr-l{font-size:11px;color:var(--muted)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .tmr-c.danger{animation:pulse .65s ease-in-out infinite}
+  .qc.to{border-color:#dc2626!important;box-shadow:0 0 0 2px #fecaca}
+  .to-b{margin-top:.5rem;padding:.4rem .75rem;background:#fef2f2;color:#991b1b;border-left:3px solid #dc2626;border-radius:var(--rs);font-size:12px;font-weight:500}
+  .nr{display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem;gap:8px}
+  .btn{padding:9px 20px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s;font-family:inherit}
+  .btn:hover{background:#ece8f5;border-color:#b8add4}
+  .btn-p{background:var(--berry);border-color:var(--berry);color:#fff}
+  .btn-p:hover{background:#4a2460;border-color:#4a2460}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+  #res{display:none;padding:2rem 1rem 4rem;max-width:780px;margin:0 auto}
+  .sh{text-align:center;padding:2.5rem 1rem;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);margin-bottom:1.4rem;box-shadow:var(--shm)}
+  .sb{font-size:52px;font-weight:700;font-family:monospace;color:var(--berry);line-height:1}
+  .sl{font-size:14px;color:var(--muted);margin-top:.4rem}
+  .sm{display:inline-block;margin-top:.7rem;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:500}
+  .pass{background:#dcfce7;color:#15803d}.fail{background:#fef2f2;color:#991b1b}.warn{background:#fef9c3;color:#854d0e}
+  .sr{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:.7rem}
+  .srh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+  .srn{font-size:13px;font-weight:600}.srs{font-size:13px;font-family:monospace;color:var(--muted)}
+  .bt{width:100%;height:7px;background:#ece8f5;border-radius:4px}
+  .bf{height:7px;border-radius:4px;transition:width .7s}
+  .rst{display:block;width:100%;padding:13px;background:var(--berry);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;margin-top:1.2rem;font-family:inherit}
+  .rst:hover{background:#4a2460}
+  @media(max-width:480px){.st-n{font-size:16px}.sb{font-size:38px}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <h1>Quiz — Habilidades Verbales · Propedéutico Chapingo 2026</h1>
+  <p>40 reactivos · 4 temas · ⏱ 1 minuto 30 segundos por pregunta</p>
+  <div class="stats">
+    <div class="st"><div class="st-n" id="hs-d">0</div><div class="st-l">Respondidas</div></div>
+    <div class="st"><div class="st-n" id="hs-o" style="color:#86efac">0</div><div class="st-l">Correctas</div></div>
+    <div class="st"><div class="st-n" id="hs-b" style="color:#fca5a5">0</div><div class="st-l">Incorrectas</div></div>
+    <div class="st"><div class="st-n" id="hs-p">0%</div><div class="st-l">Aciertos</div></div>
+  </div>
+  <div class="prog-w"><div class="prog-f" id="prog"></div></div>
+</header>
+<nav class="nav" id="nav"></nav>
+<main id="main">
+  <div id="stb"></div>
+  <div id="qb"></div>
+  <div class="nr">
+    <button class="btn" id="bp" onclick="prevS()">← Anterior</button>
+    <span id="nl" style="font-size:12px;color:var(--muted);text-align:center"></span>
+    <button class="btn btn-p" id="bn" onclick="nextS()">Siguiente →</button>
+  </div>
+</main>
+<div id="res">
+  <div class="sh">
+    <div class="sb" id="fs">—</div>
+    <div class="sl">reactivos correctos de 40</div>
+    <div class="sm" id="fm"></div>
+  </div>
+  <div id="rl"></div>
+  <button class="rst" onclick="reset()">🔄 Reiniciar quiz</button>
+</div>
+
+<script>
+const SECS=[
+  {id:'COM',name:'Comprensión de Lectura',bg:'#5C2D6E',bar:'#5C2D6E',count:10},
+  {id:'PAR',name:'Párrafos Incompletos',  bg:'#0E6973',bar:'#0E6973',count:10},
+  {id:'ANA',name:'Analogías',             bg:'#1A6B3C',bar:'#1A6B3C',count:10},
+  {id:'ELI',name:'Eliminación de Enunciados',bg:'#C85A10',bar:'#C85A10',count:10},
+];
+
+// ── TEXTOS PARA COMPRENSIÓN ─────────────────────────────────────────
+const T1=`El suelo es un recurso natural cuya formación tarda cientos o miles de años. Está compuesto por minerales, materia orgánica, agua, aire y millones de microorganismos que mantienen su fertilidad. Las prácticas agrícolas intensivas, la deforestación y la urbanización sin planificación aceleran su degradación. Una vez erosionado, el suelo pierde nutrientes esenciales y su capacidad para sostener cultivos disminuye drásticamente. Expertos en agronomía señalan que proteger el suelo es tan urgente como preservar el agua y el aire.`;
+const T2=`La energía solar es una fuente renovable e inagotable que ha comenzado a sustituir a los combustibles fósiles en muchos sectores. Los paneles fotovoltaicos convierten la radiación solar en electricidad mediante el efecto fotoeléctrico. A diferencia del carbón o el petróleo, su uso no genera emisiones de dióxido de carbono ni otros gases contaminantes. Sin embargo, su eficiencia depende de factores como la latitud geográfica, la nubosidad y la estación del año. Los especialistas la consideran clave en la transición energética hacia un modelo más sostenible.`;
+
+const QS=[
+  // ── COMPRENSIÓN (10) — texto 1 primeras 5, texto 2 últimas 5 ──────
+  {s:'COM',r:T1,q:'¿Cuál es la idea principal del texto?',o:['El suelo se forma en pocos meses con las condiciones adecuadas','El suelo es un recurso frágil cuya degradación amenaza la agricultura y el ambiente','Los microorganismos son los únicos que mantienen fértil el suelo','La urbanización es el único factor que degrada el suelo'],a:1,e:'La idea principal abarca todo el fragmento: el suelo como recurso valioso y frágil cuya pérdida tiene consecuencias graves.'},
+  {s:'COM',r:T1,q:'¿Qué componentes forman el suelo según el texto?',o:['Solo minerales y materia orgánica','Agua, aire y fertilizantes artificiales','Minerales, materia orgánica, agua, aire y microorganismos','Rocas, arena y arcilla únicamente'],a:2,e:'"Está compuesto por minerales, materia orgánica, agua, aire y millones de microorganismos."'},
+  {s:'COM',r:T1,q:'¿Qué ocurre cuando el suelo se erosiona según el texto?',o:['Se vuelve más fértil por la exposición al sol','Recupera sus nutrientes más rápidamente','Pierde nutrientes y disminuye su capacidad para sostener cultivos','Absorbe más agua de las lluvias'],a:2,e:'"Una vez erosionado, el suelo pierde nutrientes esenciales y su capacidad para sostener cultivos disminuye drásticamente."'},
+  {s:'COM',r:T1,q:'¿Qué NO puede concluirse del texto?',o:['La deforestación contribuye a la degradación del suelo','La formación del suelo es un proceso lento','El suelo es tan valioso como el agua y el aire','La erosión del suelo puede revertirse en pocos años con tecnología moderna'],a:3,e:'El texto no menciona que la erosión pueda revertirse rápidamente. Afirmar eso sería añadir información que no está en el fragmento.'},
+  {s:'COM',r:T1,q:'¿Qué significa "degradación" en el contexto del texto?',o:['Mejora progresiva de la calidad del suelo','Deterioro o pérdida de las características del suelo','Proceso natural de renovación del suelo','Aumento de la biodiversidad en el suelo'],a:1,e:'En contexto, degradación = deterioro. Las prácticas mencionadas aceleran ese deterioro, reduciendo la calidad del suelo.'},
+  {s:'COM',r:T2,q:'¿Cuál es la ventaja de la energía solar sobre los combustibles fósiles según el texto?',o:['Es más barata de instalar en cualquier país','No genera emisiones de CO₂ ni gases contaminantes','Funciona igual en cualquier clima y latitud','Produce más energía por metro cuadrado'],a:1,e:'"A diferencia del carbón o el petróleo, su uso no genera emisiones de dióxido de carbono ni otros gases contaminantes."'},
+  {s:'COM',r:T2,q:'¿Qué factores limitan la eficiencia de los paneles solares según el texto?',o:['El costo de instalación y mantenimiento','La falta de tecnología en países en desarrollo','La latitud geográfica, la nubosidad y la estación del año','La distancia al ecuador y la temperatura ambiente'],a:2,e:'"Su eficiencia depende de factores como la latitud geográfica, la nubosidad y la estación del año."'},
+  {s:'COM',r:T2,q:'¿Cómo funcionan los paneles fotovoltaicos según el texto?',o:['Almacenan calor del sol para generar vapor','Convierten la radiación solar en electricidad mediante el efecto fotoeléctrico','Calientan agua para producir energía mecánica','Absorben luz y la transforman en calor para uso doméstico'],a:1,e:'"Los paneles fotovoltaicos convierten la radiación solar en electricidad mediante el efecto fotoeléctrico."'},
+  {s:'COM',r:T2,q:'¿Qué papel le asignan los especialistas a la energía solar?',o:['Reemplazar totalmente al petróleo antes de 2030','Ser una fuente de energía exclusiva para países desarrollados','Ser clave en la transición hacia un modelo energético más sostenible','Reducir el precio de la electricidad a nivel mundial'],a:2,e:'"Los especialistas la consideran clave en la transición energética hacia un modelo más sostenible."'},
+  {s:'COM',r:T2,q:'¿Cuál idea NO está respaldada por el texto?',o:['La energía solar es renovable e inagotable','La nubosidad afecta la eficiencia de los paneles solares','Los paneles solares ya sustituyen completamente al petróleo en todo el mundo','La energía solar ha comenzado a reemplazar a los combustibles fósiles'],a:2,e:'El texto dice que "ha comenzado a sustituir" en muchos sectores, pero nunca afirma que la sustitución sea completa o global.'},
+
+  // ── PÁRRAFOS INCOMPLETOS (10) ──────────────────────────────────────
+  {s:'PAR',q:'La situación económica del país mejoró ________ gracias a las reformas aplicadas durante el último año de gobierno.',o:['abruptamente','gradualmente','negativamente','irreversiblemente'],a:1,e:'"Gradualmente" indica una mejora progresiva, coherente con reformas aplicadas a lo largo de un período.'},
+  {s:'PAR',q:'El informe fue redactado con tal ________ que incluso los no especialistas pudieron comprenderlo sin dificultad.',o:['tecnicismo','ambigüedad','claridad','complejidad'],a:2,e:'"Claridad" explica por qué personas sin especialización pudieron entenderlo.'},
+  {s:'PAR',q:'________ la investigación estaba inconclusa, el equipo decidió presentar los avances parciales en el congreso.',o:['Puesto que','Dado que','Aunque','Porque'],a:2,e:'"Aunque" introduce el contraste: estaba inconclusa PERO aun así la presentaron.'},
+  {s:'PAR',q:'El volcán entró en erupción de manera ________; nadie esperaba ese evento en esa temporada del año.',o:['predecible','esperada','repentina','lenta'],a:2,e:'"Repentina" concuerda con que "nadie esperaba" el evento — fue una sorpresa.'},
+  {s:'PAR',q:'La propuesta fue ________ por todos los integrantes del comité, quienes la consideraron justa y bien fundamentada.',o:['rechazada','ignorada','cuestionada','respaldada'],a:3,e:'"Respaldada" concuerda con que la consideraron justa y bien fundamentada — reacción positiva unánime.'},
+  {s:'PAR',q:'El corredor llegó a la meta en primer lugar; ________, batió el récord nacional de la prueba.',o:['sin embargo','a pesar de ello','además','aunque'],a:2,e:'"Además" añade información positiva: ganó Y ADEMÁS batió el récord. Es adición, no contraste.'},
+  {s:'PAR',q:'La erosión del suelo se produce ________ por factores naturales como la lluvia y el viento, como por actividades humanas.',o:['tanto','solo','únicamente','exclusivamente'],a:0,e:'"Tanto... como" introduce dos causas simultáneas: naturales Y humanas. Las otras opciones solo permiten una causa.'},
+  {s:'PAR',q:'El proyecto requiere una inversión ________ al monto que se destinó el año pasado para un programa similar.',o:['inferior','equivalente','superior','ajena'],a:1,e:'"Equivalente" indica que la inversión es igual o comparable a la anterior, lo que tiene sentido en la comparación.'},
+  {s:'PAR',q:'Las comunidades indígenas han ________ sus tradiciones a lo largo de generaciones, resistiendo la influencia de culturas externas.',o:['abandonado','olvidado','preservado','reemplazado'],a:2,e:'"Preservado" significa conservado o mantenido — coherente con resistir influencias externas para mantener tradiciones.'},
+  {s:'PAR',q:'________ los avances tecnológicos han facilitado la comunicación, también han generado nuevos problemas de privacidad y desinformación.',o:['Dado que','Porque','Si bien','Ya que'],a:2,e:'"Si bien" reconoce algo positivo pero introduce un contraste: los avances ayudan Y TAMBIÉN generan problemas.'},
+
+  // ── ANALOGÍAS (10) ────────────────────────────────────────────────
+  {s:'ANA',q:'LIBRO : BIBLIOTECA  ::  OBRA DE ARTE : ?',o:['Artista','Pincel','Museo','Marco'],a:2,e:'Relación: objeto → lugar donde se conserva/exhibe. El libro va a la biblioteca; la obra de arte va al museo.'},
+  {s:'ANA',q:'MÉDICO : ENFERMEDAD  ::  ABOGADO : ?',o:['Tribunal','Conflicto legal','Código','Juez'],a:1,e:'Relación: profesional → problema que atiende o resuelve. El médico atiende enfermedades; el abogado atiende conflictos legales.'},
+  {s:'ANA',q:'PALABRAS : DICCIONARIO  ::  LEYES : ?',o:['Policía','Tribunal','Código civil','Juez'],a:2,e:'Relación: elementos → libro o documento que los recopila y organiza. Las palabras se recopilan en el diccionario; las leyes en el código civil.'},
+  {s:'ANA',q:'SEMILLA : PLANTA  ::  LARVA : ?',o:['Huevo','Capullo','Mariposa','Néctar'],a:2,e:'Relación: forma inmadura → forma adulta del mismo organismo. La semilla se convierte en planta; la larva se convierte en mariposa.'},
+  {s:'ANA',q:'HAMBRE : DESNUTRICIÓN  ::  IGNORANCIA : ?',o:['Escuela','Analfabetismo','Maestro','Libro'],a:1,e:'Relación: causa prolongada → consecuencia grave. El hambre prolongada causa desnutrición; la ignorancia prolongada causa analfabetismo.'},
+  {s:'ANA',q:'DIRECTOR : PELÍCULA  ::  ARQUITECTO : ?',o:['Ladrillo','Plano','Edificio','Obrero'],a:2,e:'Relación: creador → obra que crea. El director crea la película; el arquitecto crea el edificio.'},
+  {s:'ANA',q:'MÚSICO : PARTITURA  ::  COCINERO : ?',o:['Cocina','Ingrediente','Receta','Plato'],a:2,e:'Relación: profesional → documento guía de su trabajo. El músico sigue una partitura; el cocinero sigue una receta.'},
+  {s:'ANA',q:'RAÍZ : ÁRBOL  ::  CIMIENTO : ?',o:['Arena','Edificio','Cemento','Arquitecto'],a:1,e:'Relación: base de soporte → estructura que sostiene. La raíz sostiene al árbol; el cimiento sostiene al edificio.'},
+  {s:'ANA',q:'VICTORIA : DERROTA  ::  RIQUEZA : ?',o:['Dinero','Éxito','Pobreza','Ahorro'],a:2,e:'Relación: antónimos directos. Victoria se opone a derrota; riqueza se opone a pobreza.'},
+  {s:'ANA',q:'PLUMA : ESCRITOR  ::  MICROSCOPIO : ?',o:['Laboratorio','Científico','Experimento','Célula'],a:1,e:'Relación: herramienta principal → profesional que la usa. La pluma es la herramienta del escritor; el microscopio es la herramienta del científico.'},
+
+  // ── ELIMINACIÓN (10) ──────────────────────────────────────────────
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['La fotosíntesis ocurre principalmente en las hojas de las plantas.','Durante la fotosíntesis las plantas absorben CO₂ y liberan O₂.','La clorofila es el pigmento que capta la energía solar en las plantas.','Las plantas obtienen su energía comiendo insectos del suelo.'],a:3,e:'D es ilógico: las plantas fotosintéticas no obtienen energía comiendo — eso contradice el proceso de fotosíntesis descrito.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['El agua es fundamental para el metabolismo de todos los seres vivos.','Sin agua, los organismos no pueden realizar sus funciones celulares básicas.','El cuerpo humano está compuesto aproximadamente por un 70% de agua.','El agua es indispensable para la vida porque representa la mayoría del organismo humano.'],a:3,e:'D es repetición inútil: dice lo mismo que C con distintas palabras (ambas afirman que el cuerpo es mayoritariamente agua).'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['La Revolución Mexicana inició en 1910 con el levantamiento armado contra Porfirio Díaz.','Emiliano Zapata luchó por la restitución de tierras a los campesinos del sur.','El Plan de Ayala exigía la devolución de tierras arrebatadas a los pueblos.','El Renacimiento europeo floreció entre los siglos XIV y XVI en Italia.'],a:3,e:'D introduce un tema completamente ajeno: el Renacimiento europeo no tiene relación con la Revolución Mexicana.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['Los ecosistemas marinos albergan una enorme biodiversidad de especies.','Los arrecifes de coral son considerados los bosques tropicales del mar.','El calentamiento global provoca el blanqueamiento y muerte de los corales.','Los arrecifes de coral son ecosistemas muy diversos y ricos en especies marinas.'],a:3,e:'D es repetición de A y B combinadas: ya se dijo que los ecosistemas marinos tienen biodiversidad y que los corales son como bosques tropicales del mar.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['La energía eólica aprovecha el viento para generar electricidad mediante turbinas.','México tiene gran potencial eólico en el Istmo de Tehuantepec.','Las energías renovables reducen la dependencia de los combustibles fósiles.','La energía nuclear es la más limpia y segura de todas las fuentes de energía.'],a:3,e:'D introduce una afirmación polémica y ajena: el texto habla de energía eólica y renovables en general, no de energía nuclear, y la afirmación es discutible.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['La célula es la unidad estructural y funcional de todos los seres vivos.','Las células procariotas carecen de núcleo definido, como las bacterias.','Las células eucariotas poseen núcleo con membrana y organelos especializados.','Las células eucariotas tienen núcleo delimitado y estructuras especializadas en su interior.'],a:3,e:'D es repetición casi idéntica de C: ambas dicen que las eucariotas tienen núcleo con membrana y estructuras especializadas.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['El agua de lluvia puede recargarse naturalmente en los acuíferos subterráneos.','La sobreexplotación de acuíferos reduce el nivel del agua disponible.','La contaminación de acuíferos con agroquímicos es difícil de revertir.','El fútbol es el deporte más practicado en zonas rurales de México.'],a:3,e:'D no tiene ninguna relación con el tema del texto (acuíferos y agua). Es un cambio de tema evidente.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['La biodiversidad se refiere a la variedad de formas de vida en la Tierra.','México es uno de los países con mayor diversidad biológica del mundo.','La pérdida de biodiversidad se acelera por la deforestación y el cambio climático.','México puede considerarse megadiverso ya que alberga una enorme variedad de especies.'],a:3,e:'D es repetición de B: ambas dicen que México tiene una gran variedad de especies (megadiversidad), solo con distintas palabras.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['El maíz fue domesticado en México hace aproximadamente 9 000 años.','Existen más de 64 razas nativas de maíz adaptadas a distintos climas.','El maíz es un cultivo de importancia cultural además de alimentaria.','El maíz transgénico tiene mayor rendimiento porque se cultiva más rápido que el nativo.'],a:3,e:'D introduce información que no está en el texto y es cuestionable. El texto no compara rendimientos ni afirma que el transgénico sea más rápido.'},
+  {s:'ELI',q:'¿Cuál enunciado NO pertenece al texto?',o:['La atmósfera protege a la Tierra de la radiación ultravioleta mediante la capa de ozono.','El efecto invernadero natural permite que la Tierra tenga temperaturas habitables.','El aumento de CO₂ por actividades humanas intensifica el efecto invernadero.','La capa de ozono está formada principalmente por moléculas de ozono que absorben radiación UV.'],a:3,e:'D es repetición de A: ambas describen la función de la capa de ozono (absorber/proteger de la radiación UV) con distintas palabras.'},
+];
+
+let cur=0,ans=new Array(QS.length).fill(null),rev=new Array(QS.length).fill(false),to=new Array(QS.length).fill(false);
+const TIME=90;
+let tsec=TIME,tiv=null,curTQ=null;
+
+function getR(id){let s=0;for(let sec of SECS){if(sec.id===id)return{s,e:s+sec.count};s+=sec.count;}}
+function getSec(qi){let s=0;for(let sec of SECS){if(qi>=s&&qi<s+sec.count)return sec;s+=sec.count;}}
+function firstU(s,e){for(let i=s;i<e;i++)if(!rev[i])return i;return -1;}
+
+function startT(qi){
+  stopT();
+  if(rev[qi])return;
+  curTQ=qi;tsec=TIME;
+  renderT();
+  tiv=setInterval(()=>{
+    tsec--;renderT();
+    if(tsec<=0){stopT();doTO(qi);}
+  },1000);
+}
+function stopT(){if(tiv){clearInterval(tiv);tiv=null;}}
+function renderT(){
+  const el=document.getElementById('tc'),bar=document.getElementById('tb');
+  if(!el||!bar)return;
+  const s=Math.max(0,tsec),m=Math.floor(s/60),sc=s%60;
+  el.textContent=`${m}:${sc.toString().padStart(2,'0')}`;
+  bar.style.width=(s/TIME*100)+'%';
+  el.className='tmr-c';
+  if(s>45){el.classList.add('ok');bar.style.background='#16a34a';}
+  else if(s>20){el.classList.add('warn');bar.style.background='#ca8a04';}
+  else{el.classList.add('danger');bar.style.background='#dc2626';}
+}
+function doTO(qi){
+  if(rev[qi])return;
+  to[qi]=true;rev[qi]=true;ans[qi]=null;
+  updStats();renderNav();renderQ();
+  if(rev.every(r=>r))setTimeout(showRes,1000);
+}
+
+function renderNav(){
+  const nav=document.getElementById('nav');nav.innerHTML='';
+  SECS.forEach(sec=>{
+    const{s,e}=getR(sec.id);
+    const done=rev.slice(s,e).filter(Boolean).length;
+    const isA=cur>=s&&cur<e;
+    const p=document.createElement('button');
+    p.className='pill'+(isA?' active':'')+(done===sec.count?' done':'');
+    if(isA)p.style.background=sec.bg;
+    p.textContent=sec.name+(done>0?` ${done}/${sec.count}`:'');
+    p.onclick=()=>{cur=s;render();};
+    nav.appendChild(p);
+  });
+}
+
+function renderQ(){
+  const sec=getSec(cur);const{s,e}=getR(sec.id);
+  document.getElementById('stb').innerHTML=
+    `<div class="sec-t" style="background:${sec.bg}14;border:1px solid ${sec.bg}30;color:${sec.bg}">
+      <span>${sec.name}</span><span class="ct">${e-s} reactivos</span></div>`;
+  document.getElementById('nl').textContent=`Sección ${SECS.indexOf(sec)+1} de ${SECS.length}`;
+  document.getElementById('bp').disabled=SECS.indexOf(sec)===0;
+  const con=document.getElementById('qb');con.innerHTML='';
+  const L=['A','B','C','D'];
+  let lastR='';
+
+  for(let i=s;i<e;i++){
+    const q=QS[i];
+    const card=document.createElement('div');
+    card.className='qc'+(to[i]?' to':'');
+
+    // Timer on first unanswered
+    let tmrH='';
+    if(!rev[i]&&i===firstU(s,e)){
+      tmrH=`<div class="tmr"><span class="tmr-c ok" id="tc">1:30</span>
+        <div class="tmr-bt"><div class="tmr-bf" id="tb" style="width:100%;background:#16a34a"></div></div>
+        <span class="tmr-l">tiempo restante</span></div>`;
+    }
+
+    // Reading text
+    let rH='';
+    if(q.r&&q.r!==lastR){
+      rH=`<div style="background:#EDE8F5;border-left:3px solid #5C2D6E;border-radius:6px;padding:.7rem 1rem;margin-bottom:.75rem;font-size:13px;line-height:1.7;color:#1C1830"><div style="font-size:10px;font-weight:700;color:#5C2D6E;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem">📄 Texto de referencia</div>${q.r}</div>`;
+      lastR=q.r;
+    } else if(q.r&&q.r===lastR){
+      rH=`<div style="font-size:11px;color:var(--muted);font-style:italic;margin-bottom:.5rem">↑ Mismo texto de referencia</div>`;
+    }
+
+    let opH='';
+    q.o.forEach((o,j)=>{
+      let cls='opt',lc='ol';
+      if(rev[i]){
+        if(j===q.a){cls+=' ok';lc+=' okl';}
+        else if(ans[i]===j){cls+=' bad';lc+=' badl';}
+      } else if(ans[i]===j) cls+=' sel';
+      opH+=`<button class="${cls}" onclick="pick(${i},${j})" ${rev[i]?'disabled':''}>
+        <span class="${lc}">${L[j]}</span><span>${o}</span></button>`;
+    });
+
+    let fb='';
+    if(to[i]){
+      fb=`<div class="to-b">⏰ Tiempo agotado — Respuesta correcta: <strong>${L[q.a]}) ${q.o[q.a]}</strong>${q.e?'. '+q.e:''}</div>`;
+    } else if(rev[i]){
+      const ok=ans[i]===q.a;
+      fb=`<div class="fb show ${ok?'ok':'bad'}">${ok?'✓ <strong>Correcto.<\/strong>':'✗ <strong>Incorrecto.<\/strong>'}
+        Respuesta: <strong>${L[q.a]}) ${q.o[q.a]}<\/strong>${q.e?'. '+q.e:''}<\/div>`;
+    }
+
+    card.innerHTML=`<div class="qm"><span class="qn">Reactivo ${i+1} \/ ${QS.length}<\/span>
+      <span class="qb" style="background:${sec.bg}18;color:${sec.bg}">${sec.name}<\/span><\/div>
+      ${tmrH}${rH}<div class="qt">${q.q}<\/div><div class="opts">${opH}<\/div>${fb}`;
+    con.appendChild(card);
+  }
+
+  const fi=firstU(s,e);
+  if(fi!==-1&&fi!==curTQ)startT(fi);
+  else if(fi===-1)stopT();
+}
+
+function pick(qi,oi){
+  if(rev[qi])return;
+  stopT();ans[qi]=oi;rev[qi]=true;
+  updStats();renderNav();renderQ();
+  if(rev.every(r=>r))setTimeout(showRes,900);
+}
+
+function updStats(){
+  const d=rev.filter(Boolean).length;
+  let ok=0;QS.forEach((q,i)=>{if(rev[i]&&ans[i]===q.a)ok++;});
+  document.getElementById('hs-d').textContent=d;
+  document.getElementById('hs-o').textContent=ok;
+  document.getElementById('hs-b').textContent=d-ok;
+  document.getElementById('hs-p').textContent=d>0?Math.round(ok/d*100)+'%':'0%';
+  document.getElementById('prog').style.width=(d/QS.length*100)+'%';
+}
+
+function prevS(){const sec=getSec(cur);const idx=SECS.indexOf(sec);if(idx>0){cur=getR(SECS[idx-1].id).s;render();window.scrollTo(0,0);}}
+function nextS(){const sec=getSec(cur);const idx=SECS.indexOf(sec);if(idx<SECS.length-1){cur=getR(SECS[idx+1].id).s;render();window.scrollTo(0,0);}else showRes();}
+function render(){renderNav();renderQ();}
+
+function showRes(){
+  stopT();
+  document.getElementById('main').style.display='none';
+  document.getElementById('nav').style.display='none';
+  document.getElementById('res').style.display='block';
+  let ok=0;QS.forEach((q,i)=>{if(ans[i]===q.a)ok++;});
+  const pct=Math.round(ok/QS.length*100);
+  document.getElementById('fs').textContent=ok+' / 40';
+  const msg=document.getElementById('fm');
+  if(pct>=80){msg.textContent='¡Excelente! Estás muy bien preparado.';msg.className='sm pass';}
+  else if(pct>=60){msg.textContent='Buen avance. Repasa los temas donde fallaste.';msg.className='sm warn';}
+  else{msg.textContent='Sigue practicando. Revisa cada sección con calma.';msg.className='sm fail';}
+  const toC=to.filter(Boolean).length;
+  if(toC>0){
+    const p=document.createElement('p');
+    p.style.cssText='font-size:13px;color:#991b1b;margin-top:.5rem';
+    p.textContent=`⏰ Se agotó el tiempo en ${toC} pregunta${toC>1?'s':''}.`;
+    document.querySelector('.sh').appendChild(p);
+  }
+  const rl=document.getElementById('rl');rl.innerHTML='';
+  SECS.forEach(sec=>{
+    const{s,e}=getR(sec.id);let sc=0;
+    for(let i=s;i<e;i++)if(ans[i]===QS[i].a)sc++;
+    const p=Math.round(sc/sec.count*100);
+    rl.innerHTML+=`<div class="sr"><div class="srh"><span class="srn">${sec.name}<\/span>
+      <span class="srs">${sc}\/10 — ${p}%<\/span><\/div>
+      <div class="bt"><div class="bf" style="width:${p}%;background:${sec.bar}"><\/div><\/div><\/div>`;
+  });
+}
+
+function reset(){
+  stopT();
+  ans=new Array(QS.length).fill(null);
+  rev=new Array(QS.length).fill(false);
+  to=new Array(QS.length).fill(false);
+  curTQ=null;cur=0;
+  document.getElementById('main').style.display='block';
+  document.getElementById('nav').style.display='flex';
+  document.getElementById('res').style.display='none';
+  const ep=document.querySelector('.sh p');if(ep)ep.remove();
+  updStats();render();window.scrollTo(0,0);
+}
+
+render();updStats();
+</script>
+</body>
+</html>
